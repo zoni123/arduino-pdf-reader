@@ -3,6 +3,8 @@
 #include <Adafruit_GFX.h>
 #include <SPI.h>
 
+#define BUTTON 2
+
 enum DisplayConfig {
     TFT_CS  = 10,
     TFT_DC  = 9,
@@ -11,20 +13,30 @@ enum DisplayConfig {
 
 Adafruit_ST7735 tft(TFT_CS, TFT_DC, TFT_RST);
 
-void setup() {
-    Serial.begin(115200);
-    
-    tft.initR(INITR_144GREENTAB);
+void refresh_screen() {
     tft.fillScreen(ST77XX_BLACK);
-
-    tft.setTextColor(ST77XX_WHITE);
-    tft.setTextSize(1);
     tft.setCursor(0, 0);
 }
 
+void setup() {
+    Serial.begin(115200);
+    pinMode(BUTTON, INPUT_PULLUP);
+    
+    tft.initR(INITR_144GREENTAB);
+    refresh_screen();
+
+    tft.setTextColor(ST77XX_WHITE);
+    tft.setTextSize(2);
+}
+
 void loop() {
+    if (digitalRead(BUTTON) == HIGH) {
+        refresh_screen();
+        Serial.write('\0');
+        delay(500);
+    }
+    
     if (Serial.available() > 0) {
-        String data = Serial.readStringUntil('\n');
-        tft.println(data);
+        tft.print((char)Serial.read());
     }
 }
